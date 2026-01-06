@@ -136,16 +136,178 @@ function renderPanels() {
     currentConfig.panels.forEach(panel => {
         const column = document.createElement('div');
         column.className = 'column';
-        column.innerHTML = `
-            <div class="card">
+        column.style.height = '100%';
+
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        if (panel.type === 'bookmarks') {
+            const folderId = panel.url || '1';
+            card.innerHTML = `<div class="card-title-bar">Bookmarks (Tiles)</div><div class="card-content bookmarks-tile-grid"></div>`;
+            column.appendChild(card);
+            container.appendChild(column);
+            const grid = card.querySelector('.bookmarks-tile-grid');
+            renderTilesInCard(grid, folderId);
+        } else if (panel.type === 'bookmarks-tree') {
+            const folderId = panel.url || '1';
+            card.innerHTML = `<div class="card-title-bar">Bookmarks (Tree)</div><div class="card-content bookmark-tree-list"></div>`;
+            column.appendChild(card);
+            container.appendChild(column);
+            const list = card.querySelector('.bookmark-tree-list');
+            renderTreeInCard(list, folderId);
+        } else {
+            card.innerHTML = `
                 <div class="card-content">
                     <iframe src="${panel.url}" frameborder="0" class="embed-iframe"></iframe>
                 </div>
-            </div>
-        `;
-        container.appendChild(column);
+            `;
+            column.appendChild(card);
+            container.appendChild(column);
+        }
     });
 }
+
+async function renderTilesInCard(grid, folderId) {
+    if (!chrome.bookmarks) return;
+    try {
+        const nodes = await chrome.bookmarks.getChildren(folderId);
+        grid.innerHTML = '';
+
+        // Add "Back" button if not in the target root folder
+        if (folderId !== '1') {
+            const backTile = document.createElement('a');
+            backTile.className = 'tile-item';
+            backTile.href = '#';
+            backTile.innerHTML = `
+                <div class="tile-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </div>
+                <div class="tile-title">Back</div>
+            `;
+            backTile.addEventListener('click', (e) => {
+                e.preventDefault();
+                chrome.bookmarks.get(folderId, (results) => {
+                    if (results[0].parentId) renderTilesInCard(grid, results[0].parentId);
+                });
+            });
+            grid.appendChild(backTile);
+        }
+
+        nodes.forEach(node => {
+            const tile = document.createElement('a');
+            tile.className = 'tile-item';
+            tile.href = node.url || '#';
+            if (!node.url) {
+                tile.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    renderTilesInCard(grid, node.id);
+                });
+            }
+
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'tile-icon';
+
+            if (node.url) {
+                try {
+                    const hostname = new URL(node.url).hostname;
+                    const img = document.createElement('img');
+                    img.src = `https://www.google.com/s2/favicons?domain=${hostname}&sz=64`;
+                    img.onerror = () => {
+                        iconDiv.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`;
+                    };
+                    iconDiv.appendChild(img);
+                } catch (e) {
+                    iconDiv.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`;
+                }
+            } else {
+                iconDiv.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`;
+            }
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'tile-title';
+            titleDiv.textContent = node.title || (node.url ? 'Untitled' : 'Folder');
+
+            tile.appendChild(iconDiv);
+            tile.appendChild(titleDiv);
+            grid.appendChild(tile);
+        });
+    } catch (e) {
+        grid.textContent = "Error: " + folderId;
+    }
+}
+
+async function renderTreeInCard(container, folderId) {
+    if (!chrome.bookmarks) return;
+    try {
+        const tree = await chrome.bookmarks.getSubTree(folderId);
+        container.innerHTML = '';
+        tree[0].children.forEach(node => {
+            container.appendChild(renderTreeNode(node));
+        });
+    } catch (e) {
+        container.textContent = "Error loading tree: " + folderId;
+    }
+}
+
+function renderTreeNode(node) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tree-node';
+
+    const item = document.createElement(node.url ? 'a' : 'div');
+    item.className = 'tree-item';
+    if (node.url) {
+        item.href = node.url;
+    }
+
+    const iconDiv = document.createElement('div');
+    iconDiv.className = 'tree-icon';
+
+    if (!node.url) {
+        iconDiv.innerHTML = `
+            <div class="tree-chevron">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 4px;">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+        `;
+        item.addEventListener('click', () => {
+            const children = wrapper.querySelector('.tree-node-children');
+            wrapper.classList.toggle('expanded');
+            children.classList.toggle('expanded');
+        });
+    } else {
+        try {
+            const hostname = new URL(node.url).hostname;
+            iconDiv.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${hostname}&sz=32">`;
+        } catch (e) {
+            iconDiv.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`;
+        }
+    }
+
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = node.title || (node.url ? 'Untitled' : 'New Folder');
+
+    item.appendChild(iconDiv);
+    item.appendChild(titleSpan);
+    wrapper.appendChild(item);
+
+    if (!node.url && node.children) {
+        const childrenDiv = document.createElement('div');
+        childrenDiv.className = 'tree-node-children';
+        node.children.forEach(child => {
+            childrenDiv.appendChild(renderTreeNode(child));
+        });
+        wrapper.appendChild(childrenDiv);
+    }
+
+    return wrapper;
+}
+
 
 /**
  * SETTINGS MODAL UI
@@ -168,6 +330,7 @@ function setupSettingsUI() {
 
     const showSearchCheckbox = document.getElementById('show-search-checkbox');
     const showBookmarksCheckbox = document.getElementById('show-bookmarks-checkbox');
+    const showNavbarCheckbox = document.getElementById('show-navbar-checkbox');
 
     openBtn.addEventListener('click', () => {
 
@@ -175,6 +338,7 @@ function setupSettingsUI() {
         dashboardNameInput.value = currentConfig.name;
         showSearchCheckbox.checked = currentConfig.showSearch;
         showBookmarksCheckbox.checked = currentConfig.showBookmarks;
+        showNavbarCheckbox.checked = currentConfig.showNavbar;
         renderDashboardSelect();
         renderSettingsList();
         modal.classList.remove('hidden');
@@ -183,7 +347,7 @@ function setupSettingsUI() {
     closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
 
     addPanelBtn.addEventListener('click', () => {
-        currentConfig.panels.push({ url: 'https://', weight: 1 });
+        currentConfig.panels.push({ url: 'https://', weight: 1, type: 'embed' });
         renderSettingsList();
     });
 
@@ -212,6 +376,7 @@ function setupSettingsUI() {
             dashboardNameInput.value = currentConfig.name;
             showSearchCheckbox.checked = currentConfig.showSearch;
             showBookmarksCheckbox.checked = currentConfig.showBookmarks;
+            showNavbarCheckbox.checked = currentConfig.showNavbar;
             renderSettingsList();
         }
     });
@@ -229,10 +394,11 @@ function setupSettingsUI() {
         const newDb = {
             id: id,
             name: 'New Dashboard',
-            panels: JSON.parse(JSON.stringify(DEFAULT_PANELS)),
+            panels: JSON.parse(JSON.stringify(DEFAULT_PANELS)).map(p => ({ ...p, type: 'embed' })),
             bgUrl: DEFAULT_BG,
             showSearch: true,
-            showBookmarks: true
+            showBookmarks: true,
+            showNavbar: true
         };
         dashboards.push(newDb);
         renderDashboardSelect();
@@ -266,6 +432,7 @@ function setupSettingsUI() {
             dashboardNameInput.value = currentConfig.name;
             showSearchCheckbox.checked = currentConfig.showSearch;
             showBookmarksCheckbox.checked = currentConfig.showBookmarks;
+            showNavbarCheckbox.checked = currentConfig.showNavbar;
             renderSettingsList();
         }
     });
@@ -276,13 +443,15 @@ function setupSettingsUI() {
         items.forEach(item => {
             const url = item.querySelector('.url-input').value;
             const weight = parseFloat(item.querySelector('.weight-input').value) || 1;
-            if (url) newPanels.push({ url, weight });
+            const type = item.querySelector('.type-select').value;
+            if (url || type === 'bookmarks') newPanels.push({ url, weight, type });
         });
         currentConfig.panels = newPanels;
         currentConfig.bgUrl = bgInput.value.trim() || DEFAULT_BG;
         currentConfig.name = dashboardNameInput.value.trim() || 'Untitled';
         currentConfig.showSearch = showSearchCheckbox.checked;
         currentConfig.showBookmarks = showBookmarksCheckbox.checked;
+        currentConfig.showNavbar = showNavbarCheckbox.checked;
     }
 
     saveBtn.addEventListener('click', async () => {
@@ -320,7 +489,13 @@ function setupSettingsUI() {
             const div = document.createElement('div');
             div.className = 'config-item';
             div.innerHTML = `
-                <input type="text" class="standard-input url-input" value="${panel.url}" placeholder="https://...">
+                <input type="text" class="standard-input url-input" value="${panel.url || ''}" placeholder="URL or Folder ID">
+                <select class="standard-input type-select">
+                    <option value="embed" ${panel.type === 'embed' ? 'selected' : ''}>Embed</option>
+                    <option value="bookmarks" ${panel.type === 'bookmarks' ? 'selected' : ''}>Bookmarks (Tiles)</option>
+                    <option value="bookmarks-tree" ${panel.type === 'bookmarks-tree' ? 'selected' : ''}>Bookmarks (Tree)</option>
+                </select>
+
                 <input type="number" class="standard-input weight-input" value="${panel.weight}" step="0.1" min="0.1">
                 <button class="remove-btn" title="Remove">&times;</button>
             `;
