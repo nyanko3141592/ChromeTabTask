@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@300;400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-overlay"></div>
+
+    <main class="dashboard">
+        <!-- 1. Search Bar at Top -->
+        <header class="header">
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Search Google..." autocomplete="off">
+                <span class="search-icon">🔍</span>
+            </div>
+        </header>
+
+        <!-- 2. Horizontal Scrollable Bookmarks -->
+        <section class="bookmarks-bar glass">
+            <button id="add-bookmark-btn" class="icon-btn-small">+</button>
+            <div id="bookmarks-row" class="bookmarks-row">
+                <!-- Bookmarks injected here -->
+            </div>
+        </section>
+
+        <!-- 3. Two Columns: Tasks and Calendar -->
+        <section class="grid-container">
+            <!-- Left: Google Tasks -->
+            <div class="column">
+                <div class="card glass">
+                    <div class="card-content no-padding">
+                        <iframe src="https://tasks.google.com/embed/list" frameborder="0" class="embed-iframe"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Google Calendar -->
+            <div class="column">
+                <div class="card glass">
+                    <div class="card-content no-padding">
+                        <iframe src="https://calendar.google.com/calendar/u/0/r/day" frameborder="0"
+                            class="embed-iframe"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
