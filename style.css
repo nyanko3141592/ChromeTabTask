@@ -24,7 +24,55 @@ body {
     height: 100vh;
     overflow: hidden;
     background-color: #020617;
+    display: flex;
+    flex-direction: column;
 }
+
+.dashboard-navbar {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    background: rgba(15, 23, 42, 0.4);
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+}
+
+.nav-links {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.nav-links::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-link {
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.nav-link:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-color);
+    background: var(--accent-soft);
+    border-color: var(--accent-color);
+}
+
 
 .background-overlay {
     position: fixed;
@@ -163,7 +211,9 @@ body {
     display: none;
 }
 
-.bookmark-item {
+.bookmark-item,
+.folder-item,
+.folder-back {
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -175,12 +225,18 @@ body {
     border: 1px solid transparent;
     transition: all 0.2s ease;
     flex-shrink: 0;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
 }
 
-.bookmark-item:hover {
+.bookmark-item:hover,
+.folder-item:hover,
+.folder-back:hover {
     background: rgba(255, 255, 255, 0.08);
     border-color: var(--glass-border);
 }
+
 
 .bookmark-icon img {
     width: 18px !important;
@@ -315,6 +371,13 @@ body {
     gap: 0.5rem;
 }
 
+.dashboard-switcher {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+
 .input-label {
     font-size: 0.9rem;
     color: var(--text-secondary);
@@ -385,6 +448,25 @@ body {
 .remove-btn:hover {
     background: var(--danger);
     color: white;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.checkbox-container input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-color);
+}
+
+.checkbox-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary);
 }
 
 .secondary-btn {
