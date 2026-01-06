@@ -17,15 +17,16 @@
     <div class="background-overlay"></div>
 
     <main class="dashboard">
-        <!-- 1. Search Bar at Top -->
+        <!-- Header -->
         <header class="header">
             <div class="search-container">
                 <input type="text" id="search-input" placeholder="Search Google..." autocomplete="off">
                 <span class="search-icon">🔍</span>
             </div>
+            <button id="open-settings-btn" class="icon-btn-small settings-trigger">⚙️</button>
         </header>
 
-        <!-- 2. Horizontal Scrollable Bookmarks -->
+        <!-- Bookmarks Bar -->
         <section class="bookmarks-bar glass">
             <button id="add-bookmark-btn" class="icon-btn-small">+</button>
             <div id="bookmarks-row" class="bookmarks-row">
@@ -33,28 +34,36 @@
             </div>
         </section>
 
-        <!-- 3. Two Columns: Tasks and Calendar -->
-        <section class="grid-container">
-            <!-- Left: Google Tasks -->
-            <div class="column">
-                <div class="card glass">
-                    <div class="card-content no-padding">
-                        <iframe src="https://tasks.google.com/embed/list" frameborder="0" class="embed-iframe"></iframe>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right: Google Calendar -->
-            <div class="column">
-                <div class="card glass">
-                    <div class="card-content no-padding">
-                        <iframe src="https://calendar.google.com/calendar/u/0/r/day" frameborder="0"
-                            class="embed-iframe"></iframe>
-                    </div>
-                </div>
-            </div>
+        <!-- Dynamic Grid Container -->
+        <section id="dynamic-grid" class="grid-container">
+            <!-- Panels will be injected here dynamically -->
         </section>
     </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>Dashboard Settings</h2>
+                <button id="close-settings-btn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="config-header">
+                    <span>URL</span>
+                    <span>Ratio</span>
+                    <span></span>
+                </div>
+                <div id="panels-config-list" class="config-list">
+                    <!-- Config items for each panel -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="add-panel-btn" class="action-btn" style="width: auto; margin-right: auto;">+ Add
+                    Panel</button>
+                <button id="save-settings-btn" class="save-btn">Save & Reload</button>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
