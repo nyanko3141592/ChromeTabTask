@@ -155,6 +155,28 @@ function renderPanels() {
             container.appendChild(column);
             const list = card.querySelector('.bookmark-tree-list');
             renderTreeInCard(list, folderId);
+        } else if (panel.type === 'notepad') {
+            // Use panel.url as a unique note ID. generate if missing.
+            if (!panel.url || !panel.url.startsWith('note_')) {
+                panel.url = 'note_' + Math.random().toString(36).substr(2, 9);
+                // Sync currentConfig back to dashboards array to ensure ID persists
+                const idx = dashboards.findIndex(d => d.id === currentConfig.id);
+                if (idx !== -1) {
+                    dashboards[idx] = JSON.parse(JSON.stringify(currentConfig));
+                    saveAllDashboards();
+                }
+            }
+            const noteId = panel.url;
+            card.innerHTML = `<div class="card-title-bar">Notepad</div><div class="card-content notepad-container"><textarea class="notepad-textarea" placeholder="Start typing..."></textarea></div>`;
+            column.appendChild(card);
+            container.appendChild(column);
+
+            const textarea = card.querySelector('.notepad-textarea');
+            loadNotepadContent(textarea, noteId);
+
+            textarea.addEventListener('input', () => {
+                saveNotepadContent(noteId, textarea.value);
+            });
         } else {
             card.innerHTML = `
                 <div class="card-content">
@@ -165,6 +187,17 @@ function renderPanels() {
             container.appendChild(column);
         }
     });
+}
+
+async function loadNotepadContent(textarea, noteId) {
+    const data = await chrome.storage.local.get(noteId);
+    if (data[noteId]) {
+        textarea.value = data[noteId];
+    }
+}
+
+function saveNotepadContent(noteId, content) {
+    chrome.storage.local.set({ [noteId]: content });
 }
 
 async function renderTilesInCard(grid, folderId) {
@@ -489,11 +522,12 @@ function setupSettingsUI() {
             const div = document.createElement('div');
             div.className = 'config-item';
             div.innerHTML = `
-                <input type="text" class="standard-input url-input" value="${panel.url || ''}" placeholder="URL or Folder ID">
+                <input type="text" class="standard-input url-input" value="${panel.url || ''}" placeholder="URL / Folder ID / Note ID">
                 <select class="standard-input type-select">
                     <option value="embed" ${panel.type === 'embed' ? 'selected' : ''}>Embed</option>
                     <option value="bookmarks" ${panel.type === 'bookmarks' ? 'selected' : ''}>Bookmarks (Tiles)</option>
                     <option value="bookmarks-tree" ${panel.type === 'bookmarks-tree' ? 'selected' : ''}>Bookmarks (Tree)</option>
+                    <option value="notepad" ${panel.type === 'notepad' ? 'selected' : ''}>Notepad</option>
                 </select>
 
                 <input type="number" class="standard-input weight-input" value="${panel.weight}" step="0.1" min="0.1">

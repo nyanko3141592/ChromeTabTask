@@ -1,24 +1,26 @@
 # Chrome Home Tab Custom (Personal Dashboard)
 
-A beautiful, hyper-productive Chrome New Tab extension that allows you to build your own personal command center. Bypass iframe restrictions to embed any web service like Google Calendar, Google Tasks, or Slack directly into your dashboard.
+A beautiful, hyper-productive Chrome New Tab extension that allows you to build your own personal command center. Bypass iframe restrictions to embed any web service, manage multiple dashboards, and keep persistent notes—all in a sleek glassmorphic interface.
 
 ![Dashboard Preview](https://via.placeholder.com/800x450.png?text=Modern+Personal+Dashboard+Preview)
 
 ## ✨ Features
 
-- **Hyper-Customizable Layout**: Divide your screen into any number of horizontal panels (unlimited).
-- **Flexible Ratios**: Use custom weights (e.g., `2:2:1`) to prioritize your most important tools.
-- **Embedded Web Services**: Successfully bypasses `X-Frame-Options` and `CSP` headers for major services like:
-  - **Google Calendar** (Day/Week view)
-  - **Google Tasks** (Embedded view)
-  - **Notion, Slack, Trello**, and more.
-- **Dynamic Bookmarks Bar**: Displays your Chrome Bookmark Bar as a sleek, horizontal scrollable row with auto-favicon fetching.
-- **Integrated Search**: Minimalist Google search bar that auto-focuses on open.
+- **Multi-Dashboard Support**: Create independent dashboards for different contexts (e.g., "Work", "Private", "Projects").
+  - Open different dashboards in separate tabs simultaneously.
+  - Set your preferred dashboard as the "Global Default" for new tabs.
+- **Dynamic Panel Types**:
+  - **Embedded Web**: Embed Google Calendar, Tasks, Slack, Notion, etc. (Bypasses `X-Frame-Options`).
+  - **Bookmark Tiles**: A beautiful grid of bookmark icons with auto-favicon fetching and folder navigation.
+  - **Bookmark Tree**: A hierarchical list view for managing deep bookmark structures.
+  - **Persistent Notepad**: An auto-saving text area for quick notes and tasks unique to each panel.
+- **Hyper-Customizable Layout**:
+  - Unlimited horizontal panels with flexible width ratios (e.g., `2:1:1`).
+  - **UI Toggles**: Hide Search Bar, Bookmarks Bar, or the Dashboard Selector for a minimalist look.
 - **Premium Aesthetics**: 
-  - Glassmorphic UI (Frosted glass effect)
-  - Customizable high-resolution backgrounds
-  - Professional SVG iconography
-  - Dynamic Dark Mode optimization for iframes
+  - Glassmorphic UI with customizable high-resolution backgrounds.
+  - Interactive animations and professional iconography.
+  - Automatic Dark Mode optimization for embedded content.
 
 ## 🛠 Installation (Developer Mode)
 
@@ -30,28 +32,34 @@ A beautiful, hyper-productive Chrome New Tab extension that allows you to build 
 
 ## ⚙️ How to Customize
 
-Click the **⚙️ (Gear Icon)** at the top right to open the customization suite:
+Access settings by clicking the **⚙️ (Gear Icon)** located at the right end of the top navigation bar.
 
-### 1. Appearance
-Paste any direct image URL (from Unsplash, etc.) to change your workspace background.
+### 1. Multi-Dashboard Management
+- **Switching**: Use the top navigation bar to switch between dashboards.
+- **Tabs**: Middle-click (or Cmd/Ctrl+Click) a dashboard name in the navbar to open it in a new tab.
+- **Global Default**: Open settings and click `Set as Global Default` to make the current dashboard the landing page for all future "New Tab" actions.
 
-### 2. Layout & Panels
-- **URL**: Enter the address of the service you want to embed.
-- **Ratio**: Set a number to define the panel's width relative to others.
-  - *Example*: Three panels with ratios `2, 2, 1` will give you two large panels and one slim panel.
-- **Add/Remove**: Click `+ Add New Panel` to expand or the red `×` to delete panels.
+### 2. Appearance & UI
+- **Background**: Paste any direct image URL to update your workspace background.
+- **Toggles**: Enable/Disable the Search Bar, top Bookmarks Bar, or Dashboard Selector individually per dashboard.
+
+### 3. Layout & Panel Types
+- **Embed**: Enter a URL to display a website.
+- **Bookmarks (Tiles)**: Enter a **Folder ID** (Default is `1` for Bookmarks Bar) to show a grid of site icons.
+- **Bookmarks (Tree)**: Enter a **Folder ID** to show a hierarchical folder list.
+- **Notepad**: Creates a blank text area. Each notepad has a unique ID (e.g., `note_xxx`) allowing you to sync the same note across different dashboards by reusing the ID.
 
 ## 🔒 Security & Bypassing Restrictions
 
-This extension uses the `chrome.declarativeNetRequest` API to strip restrictive headers (`x-frame-options`, `content-security-policy`) from Google domains. This is what allows embedding protected pages that normally show a "403 Forbidden" or "Refused to connect" error.
+This extension uses the `chrome.declarativeNetRequest` API to strip restrictive headers (`x-frame-options`, `content-security-policy`) from various domains. This allows you to embed secure pages that normally refuse to connect.
 
-**Note**: You must be logged into your Google account in the main browser for the embedded iframes to recognize your session.
+**Note**: You must be logged into your accounts in the main browser for embedded iframes to recognize your session.
 
 ## 🎨 Tech Stack
 
-- **HTML5 / Vanilla CSS**: Zero dependencies for maximum performance.
-- **Javascript (ES6+)**: Custom dynamic grid rendering engine.
-- **Chrome Extensions Manifest V3**: Secure and future-proof.
+- **HTML5 / Vanilla CSS**: High-performance, zero-dependency styling.
+- **Javascript (ES6+)**: Custom dynamic grid and storage synchronization engine.
+- **Chrome Extensions Manifest V3**: Secure, modern browser extension standards.
 
 ---
 
